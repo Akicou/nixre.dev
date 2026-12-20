@@ -4,7 +4,7 @@ Static landing page for [Nixre](https://github.com/Akicou/Nixre), a self-hosted 
 
 - `index.html`: the page, no build step
 - `llms.txt`: install guide for agents, synced from the main repo
-- `agents`: plain-text bootstrap for AI agents (installed-skills audit: delete old Nixre/Gitness skills, create your own Nixre skill incl. the `nixre` CLI)
+- `agents` (and `agents.txt`, served as `text/plain`): plain-text bootstrap for AI agents (installed-skills audit: delete old Nixre/Gitness skills, create your own Nixre skill incl. the `nixre` CLI)
 - `nixre.mjs`: the `nixre` CLI (single file, zero deps), synced from Akicou/Nixre; install with `curl -fsSL https://nixre.dev/nixre.mjs -o ~/.local/bin/nixre && chmod +x ~/.local/bin/nixre`
 - `img/`, `media/`: screenshots (sample data) and the promo video
 
