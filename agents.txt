@@ -148,30 +148,37 @@ forge dependency.
 Single-file, zero-dependency CLI over the same API the UI uses. One file off
 https://nixre.dev/nixre.mjs; needs Node 18+ (built-in fetch). No npm, no build.
 
-INSTALL (Linux / macOS; what an agent should do):
+INSTALL — put it on PATH so `nixre` is globally available (Linux / macOS;
+what an agent should do). Do NOT leave the binary in the current directory:
+a PATH location is what makes `nixre` work from any directory and in every
+later shell / agent session.
 
   # 0. Node present?
   node --version                 # must be v18 or newer
 
-  # 1. download the single file into a user bin dir (create it)
+  # 1. download the single file into a bin directory (create it)
   mkdir -p ~/.local/bin
   curl -fsSL https://nixre.dev/nixre.mjs -o ~/.local/bin/nixre
   chmod +x ~/.local/bin/nixre
 
-  # 2. make sure ~/.local/bin is on PATH (idempotent)
+  # 2. make sure that directory is on PATH (idempotent; add to ~/.zshrc /
+  #    ~/.profile too if your shell uses them, then re-source or open a new shell)
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc; export PATH="$HOME/.local/bin:$PATH";; esac
 
-  # 3. verify — prints the version and the help
-  nixre --version
-  nixre --help
+  # 2b. system-wide alternative (every user / agent, no shell-rc changes needed):
+  sudo install -m 755 ~/.local/bin/nixre /usr/local/bin/nixre
+
+  # 3. verify from a FRESH shell, from another directory
+  cd / && nixre --version && nixre --help
 
 Alternatives when the above does not fit:
   - no curl:         wget -qO ~/.local/bin/nixre https://nixre.dev/nixre.mjs && chmod +x ~/.local/bin/nixre
   - from the repo:   https://raw.githubusercontent.com/Akicou/Nixre/main/cli/nixre.mjs
-  - no write access to ~/.local/bin: put it in any dir on PATH (sudo install -m755 nixre /usr/local/bin/nixre)
-  - no install at all (throwaway sandbox): save to /tmp/nixre.mjs and run `node /tmp/nixre.mjs --help`
+  - no write access to ~/.local/bin: sudo install -m755 <file> /usr/local/bin/nixre
+  - no install at all (throwaway sandbox): save to /tmp/nixre.mjs and run `node /tmp/nixre.mjs --help` (then it is NOT on PATH)
   - Windows (PowerShell): irm https://nixre.dev/nixre.mjs -OutFile "$env:USERPROFILE\nixre.mjs"
-    then `node "$env:USERPROFILE\nixre.mjs" --help`
+    then `node "$env:USERPROFILE\nixre.mjs" --help` (or add the folder to
+    $env:Path and use a small `nixre.cmd` wrapper)
   - no Node 18+: install Node first, or call the raw HTTP API (see https://nixre.dev/llms.txt).
 
 AUTHENTICATE (node-compatible, non-interactive)
