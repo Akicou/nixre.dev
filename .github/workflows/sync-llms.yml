@@ -1,4 +1,4 @@
-name: Sync llms.txt from Akicou/Nixre
+name: Sync llms.txt and nixre.mjs from Akicou/Nixre
 
 on:
   schedule:
@@ -11,24 +11,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch canonical llms.txt
-        run: curl -fsSL -o llms.txt.new https://raw.githubusercontent.com/Akicou/Nixre/main/llms.txt
-
-      - name: Replace if changed
+      - name: Fetch canonical llms.txt and nixre.mjs
         run: |
+          curl -fsSL -o llms.txt.new https://raw.githubusercontent.com/Akicou/Nixre/main/llms.txt
+          curl -fsSL -o nixre.mjs.new https://raw.githubusercontent.com/Akicou/Nixre/main/cli/nixre.mjs
+
+      - name: Replace changed files
+        run: |
+          changed=""
           if ! diff -q llms.txt.new llms.txt > /dev/null 2>&1; then
             mv llms.txt.new llms.txt
-            echo "changed=true" >> "$GITHUB_ENV"
+            changed="$changed llms.txt"
           else
             rm llms.txt.new
-            echo "changed=false" >> "$GITHUB_ENV"
           fi
+          if ! diff -q nixre.mjs.new nixre.mjs > /dev/null 2>&1; then
+            mv nixre.mjs.new nixre.mjs
+            chmod +x nixre.mjs
+            changed="$changed nixre.mjs"
+          else
+            rm nixre.mjs.new
+          fi
+          echo "changed=$changed" >> "$GITHUB_ENV"
 
       - name: Commit and push
-        if: env.changed == 'true'
+        if: env.changed != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add llms.txt
-          git commit -m "chore: sync llms.txt from Akicou/Nixre"
+          git add ${{ env.changed }}
+          git commit -m "chore: sync ${{ env.changed }} from Akicou/Nixre"
           git push
